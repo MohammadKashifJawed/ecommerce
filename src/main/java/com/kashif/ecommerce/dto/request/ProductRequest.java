@@ -11,5 +11,5 @@ public class ProductRequest {
     private BigDecimal price;
     private Integer stock;
     private boolean active;
-    private CategoryRequest categoryName;
+    private String categoryName;
 }

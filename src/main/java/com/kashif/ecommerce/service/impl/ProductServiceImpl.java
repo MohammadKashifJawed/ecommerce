@@ -39,7 +39,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductResponse createProduct(ProductRequest request) {
-        Category category = categoryRepository.findByName(request.getCategoryName().getName());
+        Category category = categoryRepository.findByName(request.getCategoryName());
         if(category == null)
             throw new NotFoundException("Category not found");
         Product product = mapper.productRequestToProduct(request);
