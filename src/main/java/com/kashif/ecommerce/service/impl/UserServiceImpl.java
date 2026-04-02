@@ -5,6 +5,7 @@ import com.kashif.ecommerce.domain.enums.Role;
 import com.kashif.ecommerce.dto.request.UserRequest;
 import com.kashif.ecommerce.dto.response.UserResponse;
 import com.kashif.ecommerce.exception.NotFoundException;
+import com.kashif.ecommerce.exception.ResourceAlreadyExist;
 import com.kashif.ecommerce.mapper.UserMapper;
 import com.kashif.ecommerce.repository.UserRepository;
 import com.kashif.ecommerce.service.UserService;
@@ -22,10 +23,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse createUser(UserRequest userRequest) {
-        User user = userMapper.userRequestToUser(userRequest);
-        userRepository.save(user);
-        UserResponse userResponse = userMapper.userToUserResponse(user);
-        return userResponse;
+        User checkUser = userRepository.findByEmail(userRequest.getEmail());
+        if(checkUser != null){
+            throw new ResourceAlreadyExist("Given email is already registered");
+        }
+        return userMapper.userToUserResponse(
+                userRepository.save(
+                        userMapper.userRequestToUser(userRequest)
+                )
+        );
     }
 
     @Override
@@ -53,8 +59,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse udpateUser(UserRequest userRequest) {
-        return userMapper
-                .userToUserResponse(userRepository.save(userMapper.userRequestToUser(userRequest)));
+        return userMapper.userToUserResponse(
+                userRepository.save(
+                        userMapper.userRequestToUser(userRequest)
+                )
+        );
     }
 
     @Override
